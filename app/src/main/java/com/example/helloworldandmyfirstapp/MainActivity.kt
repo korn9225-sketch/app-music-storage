@@ -56,6 +56,10 @@ import androidx.media3.ui.PlayerView as Media3PlayerView
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
@@ -2009,21 +2013,22 @@ fun PlayerView(
 
                     Spacer(modifier = Modifier.height(48.dp))
 
-                    // Geometric Playback Controls
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally)
                     ) {
-                        ThanksgivingSidePreviousButton(
+                        ChristmasSkipButton(
+                            isPrevious = true,
                             onClick = { playerState?.seekToPreviousMediaItem() }
                         )
                         
-                        TurkeyPlayPauseButton(
+                        RudolphNosePlayPauseButton(
                             isPlaying = isPlaying,
                             onClick = { if (isPlaying) playerState?.pause() else playerState?.play() }
                         )
 
-                        ThanksgivingSideNextButton(
+                        ChristmasSkipButton(
+                            isPrevious = false,
                             onClick = { playerState?.seekToNextMediaItem() }
                         )
                     }
@@ -2395,66 +2400,116 @@ fun MaskedSkullSplashScreenReveal(
 }
 
 @Composable
-fun TurkeyPlayPauseButton(
+fun RudolphNosePlayPauseButton(
     isPlaying: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scaleAnim by animateFloatAsState(
-        targetValue = if (isPlaying) 1.12f else 1.0f,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-        label = "turkeyScale"
+    val light by animateFloatAsState(
+        targetValue = if (isPlaying) 1f else 0f,
+        animationSpec = tween(durationMillis = 300),
+        label = "noseLight"
     )
 
-    Box(
+    Canvas(
         modifier = modifier
             .size(72.dp)
-            .graphicsLayer {
-                scaleX = scaleAnim
-                scaleY = scaleAnim
+            .semantics {
+                contentDescription = if (isPlaying) "Pause" else "Play"
+                stateDescription = if (isPlaying) "Playing" else "Paused"
             }
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+            .clickable(role = Role.Button, onClick = onClick)
     ) {
-        Text(
-            text = "🦃",
-            fontSize = 52.sp
+        val diameter = size.minDimension
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val radius = diameter * 0.30f
+        if (light > 0f) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFF3030).copy(alpha = 0.55f * light),
+                        Color(0xFFFF1C1C).copy(alpha = 0.22f * light),
+                        Color.Transparent
+                    ),
+                    center = center,
+                    radius = diameter * 0.49f
+                ),
+                radius = diameter * 0.49f,
+                center = center
+            )
+        }
+        val brightRed = androidx.compose.ui.graphics.lerp(Color(0xFF853032), Color(0xFFFF6565), light)
+        val darkRed = androidx.compose.ui.graphics.lerp(Color(0xFF3D1116), Color(0xFFB50012), light)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(brightRed, darkRed),
+                center = center - Offset(radius * 0.35f, radius * 0.4f),
+                radius = radius * 1.8f
+            ),
+            radius = radius,
+            center = center
+        )
+        drawCircle(
+            color = Color(0xFFFFA0A0).copy(alpha = 0.12f + light * 0.55f),
+            radius = radius,
+            center = center,
+            style = Stroke(width = diameter * 0.015f)
+        )
+        drawOval(
+            color = Color.White.copy(alpha = 0.12f + light * 0.6f),
+            topLeft = Offset(center.x - radius * 0.55f, center.y - radius * 0.57f),
+            size = Size(radius * 0.6f, radius * 0.27f)
         )
     }
 }
 
 @Composable
-fun ThanksgivingSidePreviousButton(
+fun ChristmasSkipButton(
+    isPrevious: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    Canvas(
         modifier = modifier
             .size(58.dp)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+            .semantics { contentDescription = if (isPrevious) "Previous track" else "Next track" }
+            .clickable(role = Role.Button, onClick = onClick)
     ) {
-        Text(
-            text = "🥧",
-            fontSize = 44.sp
+        val diameter = size.minDimension
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val radius = diameter * 0.42f
+        drawCircle(Color(0xFFDBB963), radius = radius + diameter * 0.025f, center = center)
+        for (index in 0 until 8) {
+            drawArc(
+                color = if (index % 2 == 0) Color(0xFFD82335) else Color(0xFFFFF1DF),
+                startAngle = index * 45f - 22.5f,
+                sweepAngle = 45f,
+                useCenter = true,
+                topLeft = center - Offset(radius, radius),
+                size = Size(radius * 2f, radius * 2f)
+            )
+        }
+        drawCircle(Color(0xFF14563C), radius = radius * 0.55f, center = center)
+        drawCircle(
+            color = Color(0xFFFFE6A3),
+            radius = radius * 0.55f,
+            center = center,
+            style = Stroke(width = diameter * 0.025f)
         )
-    }
-}
-
-@Composable
-fun ThanksgivingSideNextButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .size(58.dp)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "🌽",
-            fontSize = 44.sp
+        val direction = if (isPrevious) -1f else 1f
+        val arrow = Path().apply {
+            moveTo(center.x + direction * radius * 0.24f, center.y)
+            lineTo(center.x - direction * radius * 0.18f, center.y - radius * 0.26f)
+            lineTo(center.x - direction * radius * 0.18f, center.y + radius * 0.26f)
+            close()
+        }
+        drawPath(arrow, Color.White)
+        drawLine(
+            color = Color.White,
+            start = Offset(center.x + direction * radius * 0.31f, center.y - radius * 0.25f),
+            end = Offset(center.x + direction * radius * 0.31f, center.y + radius * 0.25f),
+            strokeWidth = diameter * 0.045f,
+            cap = StrokeCap.Round
         )
     }
 }
@@ -5085,10 +5140,10 @@ fun BottomPlayerBar(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                TurkeyPlayPauseButton(
+                RudolphNosePlayPauseButton(
                     isPlaying = isPlaying,
                     onClick = onPlayPauseClick,
-                    modifier = Modifier.size(42.dp)
+                    modifier = Modifier.size(48.dp)
                 )
             }
         }
