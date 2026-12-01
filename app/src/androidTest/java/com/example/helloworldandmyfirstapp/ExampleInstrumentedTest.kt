@@ -21,4 +21,12 @@ class ExampleInstrumentedTest {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals("com.example.helloworldandmyfirstapp", appContext.packageName)
     }
+
+    @Test
+    fun settingsBuildLabelUsesInstalledVersionAndBuildDate() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        val expectedLabel = Regex("^v${Regex.escape(version!!)} ZuneBeta\\d{8} \\d{2}:\\d{2} [AP]M$")
+        assertTrue(BuildInfo.FULL_VERSION_INFO, expectedLabel.matches(BuildInfo.FULL_VERSION_INFO))
+    }
 }

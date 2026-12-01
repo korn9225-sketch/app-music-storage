@@ -3655,14 +3655,14 @@ fun SettingsView(
                 color = Color(0xFFFFA500)
             )
             Text(
-                text = CodeStats.LINE_COUNT,
+                text = BuildInfo.LINE_COUNT,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = CodeStats.FULL_VERSION_INFO,
+                text = BuildInfo.FULL_VERSION_INFO,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
             )
@@ -5662,7 +5662,7 @@ object UpdateLogger {
 
             val exists = logFile.exists()
             val time = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())
-            val line = "\"$time\",\"$versionTag\",\"${CodeStats.LINE_COUNT}\",\"$status\",\"${notes.replace("\"", "'")}\"\n"
+            val line = "\"$time\",\"$versionTag\",\"${BuildInfo.LINE_COUNT}\",\"$status\",\"${notes.replace("\"", "'")}\"\n"
 
             if (!exists) {
                 logFile.writeText("Timestamp,VersionTag,LinesOfCode,Status,ReleaseNotes\n")
@@ -5679,7 +5679,7 @@ object UpdateLogger {
         val logFile = File(dir, LOG_FILE_NAME)
         if (!logFile.exists()) {
             logFile.writeText("Timestamp,VersionTag,LinesOfCode,Status,ReleaseNotes\n")
-            logFile.appendText("\"${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())}\",\"${GitHubAutoUpdater.currentVersionTag(context)}\",\"${CodeStats.LINE_COUNT}\",\"Initial Log Created\",\"Zune Player Version Log\"\n")
+            logFile.appendText("\"${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())}\",\"${GitHubAutoUpdater.currentVersionTag(context)}\",\"${BuildInfo.LINE_COUNT}\",\"Initial Log Created\",\"Zune Player Version Log\"\n")
         }
         return logFile
     }

@@ -58,6 +58,8 @@ For each app release:
 
 The updater checks that the downloaded APK has the same package name, a version name matching the release tag, and a higher Android version code before opening the installer. Existing releases `v1.2` and `v1.3` contain APKs reporting Android version `1.0`, code `1`; they cannot serve as newer updates.
 
+The version and build date shown in Settings are generated from the app version and build time during each build.
+
 ---
 
 ## ⚡ Quick Workspace Auto-Setup (For On-The-Go Coding)

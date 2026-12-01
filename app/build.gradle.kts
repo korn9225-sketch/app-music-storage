@@ -16,8 +16,8 @@ android {
         applicationId = "com.example.helloworldandmyfirstapp"
         minSdk = 24
         targetSdk = 37
-        versionCode = 3
-        versionName = "2.1"
+        versionCode = 4
+        versionName = "2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -42,8 +42,11 @@ abstract class CodeStatsTask : DefaultTask() {
     @get:InputDirectory
     abstract val sourceDir: DirectoryProperty
 
-    @get:OutputFile
-    abstract val outputFile: RegularFileProperty
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @get:Input
+    abstract val versionName: Property<String>
 
     @TaskAction
     fun generate() {
@@ -57,21 +60,19 @@ abstract class CodeStatsTask : DefaultTask() {
                 }
         }
         val formattedCount = String.format("%,d", totalLines)
-        val dateStamp = SimpleDateFormat("MMddyyyy", Locale.US).format(Date())
-        val timeStamp = SimpleDateFormat("hh:mm a", Locale.US).format(Date())
-        val buildTime = SimpleDateFormat("MM/dd/yyyy hh:mm a", Locale.US).format(Date())
-        val versionTag = "v2.0"
+        val now = Date()
+        val dateStamp = SimpleDateFormat("MMddyyyy", Locale.US).format(now)
+        val timeStamp = SimpleDateFormat("hh:mm a", Locale.US).format(now)
+        val versionTag = "v${versionName.get()}"
         val fullVersionInfo = "$versionTag ZuneBeta$dateStamp $timeStamp"
 
-        val outFile = outputFile.get().asFile
+        val outFile = outputDir.file("com/example/helloworldandmyfirstapp/BuildInfo.kt").get().asFile
         outFile.parentFile.mkdirs()
         outFile.writeText("""
             package com.example.helloworldandmyfirstapp
             
-            object CodeStats {
+            object BuildInfo {
                 const val LINE_COUNT = "${formattedCount} LINES OF CODE"
-                const val VERSION_NAME = "$versionTag"
-                const val BUILD_TIMESTAMP = "$buildTime"
                 const val FULL_VERSION_INFO = "$fullVersionInfo"
             }
         """.trimIndent())
@@ -80,7 +81,15 @@ abstract class CodeStatsTask : DefaultTask() {
 
 val generateCodeStats = tasks.register<CodeStatsTask>("generateCodeStats") {
     sourceDir.set(layout.projectDirectory.dir("src/main/java"))
-    outputFile.set(layout.projectDirectory.file("src/main/java/com/example/helloworldandmyfirstapp/CodeStats.kt"))
+    versionName.set(android.defaultConfig.versionName ?: error("App versionName is required"))
+    outputDir.set(layout.buildDirectory.dir("generated/source/buildInfo"))
+    outputs.upToDateWhen { false }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.kotlin?.addGeneratedSourceDirectory(generateCodeStats, CodeStatsTask::outputDir)
+    }
 }
 
 tasks.named("preBuild") {
