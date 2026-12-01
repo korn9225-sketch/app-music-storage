@@ -46,6 +46,20 @@ app-music-storage/
 
 ---
 
+## App updates
+
+The app checks GitHub Releases when it opens and downloads a newer APK. Android's installer then asks for confirmation; installation is not silent. The update containing this feature must first be installed manually.
+
+For each app release:
+
+1. Increase `versionCode` in `app/build.gradle.kts` and set `versionName` to a higher numeric version, such as `2.1`.
+2. Build an APK signed with the same signing key as the installed app.
+3. Publish a non-prerelease GitHub release tagged with the matching version (for example, `v2.1`) and attach exactly one APK.
+
+The updater checks that the downloaded APK has the same package name, a version name matching the release tag, and a higher Android version code before opening the installer. Existing releases `v1.2` and `v1.3` contain APKs reporting Android version `1.0`, code `1`; they cannot serve as newer updates.
+
+---
+
 ## ⚡ Quick Workspace Auto-Setup (For On-The-Go Coding)
 
 Download and run one of these scripts on any fresh computer to automatically clone all your projects into your `AndroidStudioProjects` folder:

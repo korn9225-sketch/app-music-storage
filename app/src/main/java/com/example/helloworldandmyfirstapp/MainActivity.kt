@@ -265,6 +265,14 @@ class MainActivity : ComponentActivity() {
                     isStarting = false
                 }
 
+                LaunchedEffect(Unit) {
+                    GitHubAutoUpdater.checkAndInstall(context) { status ->
+                        if (status != null) {
+                            Toast.makeText(context, status, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+
                 // Replaced BackHandler with onKeyEvent and hierarchical back navigation
 
                 val transition = updateTransition(
@@ -3490,7 +3498,7 @@ fun SettingsView(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("GitHub App Auto-Updater", style = MaterialTheme.typography.titleMedium, color = Color(0xFFE5007D))
-                Text("Root-enabled silent APK updates from GitHub", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                Text("Checks for updates on launch. Installation requires confirmation.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Button(
@@ -3499,29 +3507,10 @@ fun SettingsView(
                         isCheckingUpdate = true
                         updateStatusMessage = "Checking GitHub releases..."
                         coroutineScope.launch {
-                            when (val result = GitHubAutoUpdater.checkForUpdatesResult()) {
-                                is UpdateCheckResult.NewUpdateAvailable -> {
-                                    latestApkUrl = result.downloadUrl
-                                    updateStatusMessage = "New update found: ${result.tagName}. Downloading..."
-                                    GitHubAutoUpdater.downloadAndInstallUpdate(context, result.downloadUrl) { status ->
-                                        updateStatusMessage = status
-                                    }
-                                }
-                                is UpdateCheckResult.UpToDate -> {
-                                    latestApkUrl = result.downloadUrl
-                                    updateStatusMessage = "App is up to date (${GitHubAutoUpdater.CURRENT_VERSION_TAG}). Latest release with APK: ${result.tagName}."
-                                }
-                                is UpdateCheckResult.NoApkFound -> {
-                                    latestApkUrl = null
-                                    val tag = result.tagName ?: "unknown"
-                                    updateStatusMessage = "No .apk file attached to GitHub release ($tag). Please upload an .apk asset to GitHub Releases."
-                                }
-                                is UpdateCheckResult.Error -> {
-                                    latestApkUrl = null
-                                    updateStatusMessage = "Update check failed: ${result.message}"
-                                }
+                            latestApkUrl = GitHubAutoUpdater.checkAndInstall(context, reportUpToDate = true) { status ->
+                                if (status != null) updateStatusMessage = status
                             }
-                            UpdateLogger.logUpdate(context, GitHubAutoUpdater.CURRENT_VERSION_TAG, "Checked Updates", updateStatusMessage)
+                            UpdateLogger.logUpdate(context, GitHubAutoUpdater.currentVersionTag(context), "Checked Updates", updateStatusMessage)
                             isCheckingUpdate = false
                         }
                     },
@@ -3543,9 +3532,9 @@ fun SettingsView(
                             isCheckingUpdate = true
                             updateStatusMessage = "Force downloading APK..."
                             coroutineScope.launch {
-                                GitHubAutoUpdater.downloadAndInstallUpdate(context, latestApkUrl!!) { status ->
+                                GitHubAutoUpdater.reinstall(context, latestApkUrl!!) { status ->
                                     updateStatusMessage = status
-                                    UpdateLogger.logUpdate(context, GitHubAutoUpdater.CURRENT_VERSION_TAG, "Installed APK", status)
+                                    UpdateLogger.logUpdate(context, GitHubAutoUpdater.currentVersionTag(context), "Installer", status)
                                 }
                                 isCheckingUpdate = false
                             }
@@ -5599,7 +5588,7 @@ object UpdateLogger {
         try {
             val prefs = context.getSharedPreferences("media_prefs", Context.MODE_PRIVATE)
             val lastVersion = prefs.getString("last_logged_version_tag", "")
-            val currentVersion = GitHubAutoUpdater.CURRENT_VERSION_TAG
+            val currentVersion = GitHubAutoUpdater.currentVersionTag(context)
 
             if (lastVersion != currentVersion) {
                 logUpdate(context, currentVersion, "Auto Version Launch", "App version $currentVersion launched")
@@ -5635,7 +5624,7 @@ object UpdateLogger {
         val logFile = File(dir, LOG_FILE_NAME)
         if (!logFile.exists()) {
             logFile.writeText("Timestamp,VersionTag,LinesOfCode,Status,ReleaseNotes\n")
-            logFile.appendText("\"${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())}\",\"${GitHubAutoUpdater.CURRENT_VERSION_TAG}\",\"${CodeStats.LINE_COUNT}\",\"Initial Log Created\",\"Zune Player Version Log\"\n")
+            logFile.appendText("\"${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())}\",\"${GitHubAutoUpdater.currentVersionTag(context)}\",\"${CodeStats.LINE_COUNT}\",\"Initial Log Created\",\"Zune Player Version Log\"\n")
         }
         return logFile
     }
@@ -5656,258 +5645,6 @@ object UpdateLogger {
             context.startActivity(Intent.createChooser(intent, "Save/Upload Update Log (Google Drive / Sheets)"))
         } catch (e: Exception) {
             Toast.makeText(context, "Export error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-        }
-    }
-}
-
-sealed class UpdateCheckResult {
-    data class NewUpdateAvailable(val tagName: String, val downloadUrl: String, val body: String) : UpdateCheckResult()
-    data class UpToDate(val tagName: String, val downloadUrl: String?) : UpdateCheckResult()
-    data class NoApkFound(val tagName: String?) : UpdateCheckResult()
-    data class Error(val message: String) : UpdateCheckResult()
-}
-
-object GitHubAutoUpdater {
-    const val CURRENT_VERSION_TAG = "v2.0"
-
-    suspend fun checkForUpdatesResult(): UpdateCheckResult {
-        return withContext(Dispatchers.IO) {
-            try {
-                val url = URL("https://api.github.com/repos/korn9225-sketch/app-music-storage/releases")
-                val conn = url.openConnection() as HttpURLConnection
-                conn.requestMethod = "GET"
-                conn.setRequestProperty("User-Agent", "ZuneMusicPlayer/1.0")
-                if (PlaybackService.GITHUB_TOKEN.isNotBlank()) {
-                    conn.setRequestProperty("Authorization", "Bearer ${PlaybackService.GITHUB_TOKEN}")
-                }
-                conn.setRequestProperty("Accept", "application/vnd.github+json")
-                conn.connectTimeout = 8000
-                conn.readTimeout = 8000
-
-                val code = conn.responseCode
-                if (code != 200) {
-                    return@withContext checkViaWebScraping()
-                }
-
-                val jsonStr = conn.inputStream.bufferedReader().readText()
-                val releasesArray = JSONArray(jsonStr)
-
-                if (releasesArray.length() == 0) {
-                    return@withContext UpdateCheckResult.NoApkFound(null)
-                }
-
-                var newestTagName: String? = null
-                var newestApkUrl: String? = null
-                var newestBody = ""
-
-                for (i in 0 until releasesArray.length()) {
-                    val rel = releasesArray.getJSONObject(i)
-                    val tagName = rel.optString("tag_name", "")
-                    val body = rel.optString("body", "")
-                    val assets = rel.optJSONArray("assets") ?: continue
-
-                    for (j in 0 until assets.length()) {
-                        val asset = assets.getJSONObject(j)
-                        val name = asset.optString("name", "")
-                        if (name.endsWith(".apk", ignoreCase = true)) {
-                            newestTagName = tagName
-                            newestApkUrl = asset.optString("browser_download_url", "")
-                            newestBody = body
-                            break
-                        }
-                    }
-                    if (newestApkUrl != null) break
-                }
-
-                if (newestApkUrl == null) {
-                    val latestTag = releasesArray.getJSONObject(0).optString("tag_name", "latest")
-                    return@withContext UpdateCheckResult.NoApkFound(latestTag)
-                }
-
-                val tag = newestTagName ?: "latest"
-                val isNewer = tag.equals("latest", ignoreCase = true) || isNewerVersion(tag, CURRENT_VERSION_TAG)
-                if (isNewer) {
-                    return@withContext UpdateCheckResult.NewUpdateAvailable(tag, newestApkUrl, newestBody)
-                } else {
-                    return@withContext UpdateCheckResult.UpToDate(tag, newestApkUrl)
-                }
-            } catch (_: Exception) {
-                return@withContext checkViaWebScraping()
-            }
-        }
-    }
-
-    private fun checkViaWebScraping(): UpdateCheckResult {
-        return try {
-            val redirectUrl = URL("https://github.com/korn9225-sketch/app-music-storage/releases/latest")
-            val conn = redirectUrl.openConnection() as HttpURLConnection
-            conn.instanceFollowRedirects = false
-            conn.requestMethod = "GET"
-            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
-            conn.connectTimeout = 8000
-            conn.readTimeout = 8000
-
-            val location = conn.getHeaderField("Location")
-            val tagName = location?.substringAfterLast("/")?.ifBlank { null } ?: "v1.0"
-
-            var apkPath: String? = null
-
-            // Try expanded_assets
-            try {
-                val assetsUrl = URL("https://github.com/korn9225-sketch/app-music-storage/releases/expanded_assets/$tagName")
-                val assetsConn = assetsUrl.openConnection() as HttpURLConnection
-                assetsConn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
-                assetsConn.connectTimeout = 8000
-                assetsConn.readTimeout = 8000
-                if (assetsConn.responseCode == 200) {
-                    val html = assetsConn.inputStream.bufferedReader().readText()
-                    val match = Regex("""href="([^"]+\.apk[^"]*)"""", RegexOption.IGNORE_CASE).find(html)
-                    if (match != null) {
-                        apkPath = match.groupValues[1]
-                    }
-                }
-            } catch (_: Exception) {}
-
-            // Fallback: Scrape main releases page
-            if (apkPath == null) {
-                try {
-                    val pageUrl = URL("https://github.com/korn9225-sketch/app-music-storage/releases")
-                    val pageConn = pageUrl.openConnection() as HttpURLConnection
-                    pageConn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
-                    pageConn.connectTimeout = 8000
-                    pageConn.readTimeout = 8000
-                    if (pageConn.responseCode == 200) {
-                        val html = pageConn.inputStream.bufferedReader().readText()
-                        val match = Regex("""href="([^"]+\.apk[^"]*)"""", RegexOption.IGNORE_CASE).find(html)
-                        if (match != null) {
-                            apkPath = match.groupValues[1]
-                        }
-                    }
-                } catch (_: Exception) {}
-            }
-
-            if (apkPath != null) {
-                val fullApkUrl = if (apkPath.startsWith("http")) apkPath else "https://github.com$apkPath"
-                val isNewer = isNewerVersion(tagName, CURRENT_VERSION_TAG)
-                if (isNewer) {
-                    UpdateCheckResult.NewUpdateAvailable(tagName, fullApkUrl, "")
-                } else {
-                    UpdateCheckResult.UpToDate(tagName, fullApkUrl)
-                }
-            } else {
-                UpdateCheckResult.NoApkFound(tagName)
-            }
-        } catch (e: Exception) {
-            UpdateCheckResult.Error("Check failed: ${e.localizedMessage}")
-        }
-    }
-
-    private fun isNewerVersion(remoteTag: String, currentTag: String): Boolean {
-        val remoteParts = remoteTag.removePrefix("v").removePrefix("V").trim().split(".").mapNotNull { it.toIntOrNull() }
-        val currentParts = currentTag.removePrefix("v").removePrefix("V").trim().split(".").mapNotNull { it.toIntOrNull() }
-        val maxLen = maxOf(remoteParts.size, currentParts.size)
-        for (i in 0 until maxLen) {
-            val r = remoteParts.getOrElse(i) { 0 }
-            val c = currentParts.getOrElse(i) { 0 }
-            if (r > c) return true
-            if (r < c) return false
-        }
-        return false
-    }
-
-    suspend fun downloadAndInstallUpdate(context: Context, downloadUrl: String, onProgress: (String) -> Unit): Boolean {
-        return withContext(Dispatchers.IO) {
-            try {
-                onProgress("Downloading update from GitHub...")
-                val apkFile = File(context.cacheDir, "update.apk")
-                if (apkFile.exists()) apkFile.delete()
-
-                var currentUrl = downloadUrl
-                var conn: HttpURLConnection? = null
-                var redirectCount = 0
-                val maxRedirects = 10
-
-                while (redirectCount < maxRedirects) {
-                    val url = URL(currentUrl)
-                    conn = url.openConnection() as HttpURLConnection
-                    conn.instanceFollowRedirects = false
-                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
-                    
-                    // Only pass GITHUB_TOKEN header to github.com domain, not AWS/S3 CDN domain!
-                    if (PlaybackService.GITHUB_TOKEN.isNotBlank() && (url.host.contains("github.com") || url.host.contains("githubapi"))) {
-                        conn.setRequestProperty("Authorization", "Bearer ${PlaybackService.GITHUB_TOKEN}")
-                    }
-                    
-                    conn.connectTimeout = 15000
-                    conn.readTimeout = 30000
-
-                    val code = conn.responseCode
-                    if (code in 300..399) {
-                        val loc = conn.getHeaderField("Location")
-                        if (!loc.isNullOrBlank()) {
-                            currentUrl = if (loc.startsWith("http")) loc else "https://github.com$loc"
-                            redirectCount++
-                            conn.disconnect()
-                            continue
-                        }
-                    }
-                    break
-                }
-
-                if (conn != null && conn.responseCode == 200) {
-                    conn.inputStream.use { input ->
-                        apkFile.outputStream().use { output ->
-                            input.copyTo(output)
-                        }
-                    }
-                } else {
-                    val code = conn?.responseCode ?: -1
-                    onProgress("Download failed with HTTP $code")
-                    return@withContext false
-                }
-
-                onProgress("Installing update via Root...")
-                val installedViaRoot = installApkViaRoot(apkFile.absolutePath)
-                if (installedViaRoot) {
-                    onProgress("Silent update installed via Root!")
-                    return@withContext true
-                } else {
-                    onProgress("Opening system package installer...")
-                    installApkViaIntent(context, apkFile)
-                    return@withContext true
-                }
-            } catch (e: Exception) {
-                onProgress("Error during update: ${e.localizedMessage}")
-                return@withContext false
-            }
-        }
-    }
-
-    private fun installApkViaRoot(apkPath: String): Boolean {
-        return try {
-            val process = Runtime.getRuntime().exec("su")
-            val os = java.io.DataOutputStream(process.outputStream)
-            os.writeBytes("pm install -r \"$apkPath\"\n")
-            os.writeBytes("exit\n")
-            os.flush()
-            val exitCode = process.waitFor()
-            exitCode == 0
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    private fun installApkViaIntent(context: Context, apkFile: File) {
-        try {
-            val authority = "${context.packageName}.fileprovider"
-            val apkUri = androidx.core.content.FileProvider.getUriForFile(context, authority, apkFile)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(apkUri, "application/vnd.android.package-archive")
-                flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            context.startActivity(intent)
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 }
