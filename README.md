@@ -2,6 +2,9 @@
 
 Official media CDN, release asset storage, and workspace setup for the **Zune Music & Video Player** Android application.
 
+An experimental desktop Android backup and flashing utility is available in
+[`android-toolkit/`](android-toolkit/README.md). Read its limitations before use.
+
 ---
 
 ## 📁 Recommended GitHub Repository Structure

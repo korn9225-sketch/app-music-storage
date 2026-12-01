@@ -17,3 +17,7 @@ app-debug.apk
 *.apk
 /wear/build
 /app/build
+/.venv/
+/android-toolkit/root_files/
+/android-toolkit/extracted_images/
+__pycache__/
