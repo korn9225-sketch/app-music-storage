@@ -447,7 +447,7 @@ class MainActivity : ComponentActivity() {
                         Song("Gone", "Biohazard", "Uncivilization", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/06.gone.mp3", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/biohazarduncivilization2001.jpg"),
                         Song("Letter Go", "Biohazard", "Uncivilization", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/07.letter.go.mp3", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/biohazarduncivilization2001.jpg"),
                         Song("Last Man Standing", "Biohazard", "Uncivilization", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/08.last.man.standing.mp3", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/biohazarduncivilization2001.jpg"),
-                        Song("Hffk", "Biohazard", "Uncivilization", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/09.hffk.mp3", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/biohazarduncivilization2001.jpg"),
+                         Song("Hffk", "Biohazard", "Uncivilization", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/09.hffk.mp3", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/biohazarduncivilization2001.jpg"),
                         Song("Domination", "Biohazard", "Uncivilization", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/10.domination.mp3", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/biohazarduncivilization2001.jpg"),
                         Song("Trap", "Biohazard", "Uncivilization", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/11.trap.mp3", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/biohazarduncivilization2001.jpg"),
                         Song("Plastic", "Biohazard", "Uncivilization", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/12.plastic.mp3", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/biohazarduncivilization2001.jpg"),
@@ -2159,6 +2159,7 @@ suspend fun fetchRepoSongsFromGitHub(): Pair<List<Song>, String?> {
                     lowerPath.contains("biohazard") -> "Biohazard"
                     lowerPath.contains("nofx") -> "NOFX"
                     lowerPath.contains("hatebreed") -> "Hatebreed"
+                    lowerPath.contains("five finger") || lowerPath.contains("ffdp") || lowerPath.contains("5fdp") -> "Five Finger Death Punch"
                     lowerPath.contains("mudvayne") -> "Mudvayne"
                     lowerPath.contains("constantine") -> "Warner Bros"
                     else -> if (isVideo) "Video Storage" else "Featured Artist"
@@ -2171,7 +2172,10 @@ suspend fun fetchRepoSongsFromGitHub(): Pair<List<Song>, String?> {
                     lowerPath.contains("uncivilization") -> "Uncivilization"
                     lowerPath.contains("biohazard") || lowerPath.contains("world.on.fire") || lowerPath.contains("kill.or.be.killed") -> "Kill Or Be Killed"
                     lowerPath.contains("nofx") -> "The Decline"
+                    lowerPath.contains("five finger") || lowerPath.contains("ffdp") || lowerPath.contains("5fdp") || lowerPath.contains("war_is_the_answer") -> "War Is The Answer"
                     lowerPath.contains("satisfaction") || lowerPath.contains("desire") -> "Satisfaction Is The Death Of Desire"
+                    lowerPath.contains("concrete") || lowerPath.contains("confessional") -> "The Concrete Confessional"
+                    lowerPath.contains("weight") || lowerPath.contains("false.self") -> "Weight Of The False Self"
                     lowerPath.contains("fatal") || lowerPath.contains("paradox") -> "Fatal Paradox"
                     lowerPath.contains("hatebreed") -> if (isVideo) "Live Dominance" else "Fatal Paradox"
                     lowerPath.contains("mudvayne") -> "v2.0 Beta"
