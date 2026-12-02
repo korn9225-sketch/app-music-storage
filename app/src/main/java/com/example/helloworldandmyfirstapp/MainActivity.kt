@@ -209,6 +209,7 @@ fun Song.getVerifiedArtworkUrl(): String {
             }
         }
         "nofx" -> "https://coverartarchive.org/release-group/826859eb-1608-3ef4-ac4d-86c57f50c493/front"
+        "five finger death punch", "ffdp", "5fdp" -> "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"
         "hatebreed" -> {
             if (album.equals("Live Dominance", ignoreCase = true)) {
                 "https://img.youtube.com/vi/Xigg9UjWJNg/hqdefault.jpg"
@@ -419,6 +420,23 @@ class MainActivity : ComponentActivity() {
                         Song("Penalty", "Biohazard", "Kill Or Be Killed", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/09-.Penalty.mp3", worldOnFireArt),
                         Song("Dead To Me", "Biohazard", "Kill Or Be Killed", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/10-.Dead.To.Me.mp3", worldOnFireArt),
                         Song("Hallowed Ground", "Biohazard", "Kill Or Be Killed", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/11-.Hallowed.Ground.mp3", worldOnFireArt),
+
+                        // Five Finger Death Punch - War Is The Answer Tracks (GitHub Storage)
+                        Song("Dying Breed", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/01.%20Dying%20Breed.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Hard To See", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/02.%20Hard%20To%20See.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Bulletproof", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/03.%20Bulletproof.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("No One Gets Left Behind", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/04.%20No%20One%20Gets%20Left%20Behind.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Crossing Over", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/05.%20Crossing%20Over.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Burn It Down", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/06.%20Burn%20It%20Down.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Far From Home", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/07.%20Far%20From%20Home.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Falling In Hate", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/08.%20Falling%20In%20Hate.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("My Own Hell", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/09.%20My%20Own%20Hell.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Walk Away", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/10.%20Walk%20Away.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Canto 34", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/11.%20Canto%2034.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Bad Company", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/12.%20Bad%20Company%20(Bad%20Company%20cover).mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("War Is The Answer", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/13.%20War%20Is%20The%20Answer.mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Succubus", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/14.%20Succubus%20(Bonus%20track).mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
+                        Song("Undone", "Five Finger Death Punch", "War Is The Answer", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/15.%20Undone%20(Bonus%20track).mp3", "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/ffdp_war_is_the_answer/cover.jpg"),
 
                         // Biohazard Tracks
                         Song("Sellout", "Biohazard", "Uncivilization", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/01.sellout.mp3", "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/biohazarduncivilization2001.jpg"),
@@ -4562,6 +4580,23 @@ val officialTrackCatalog: Map<Pair<String, String>, Int> = mapOf(
     Pair("korn", "cameltosis") to 12,
     Pair("korn", "my gift to you") to 13,
     Pair("korn", "earache my eye") to 14,
+
+    // Five Finger Death Punch - War Is The Answer
+    Pair("five finger death punch", "dying breed") to 1,
+    Pair("five finger death punch", "hard to see") to 2,
+    Pair("five finger death punch", "bulletproof") to 3,
+    Pair("five finger death punch", "no one gets left behind") to 4,
+    Pair("five finger death punch", "crossing over") to 5,
+    Pair("five finger death punch", "burn it down") to 6,
+    Pair("five finger death punch", "far from home") to 7,
+    Pair("five finger death punch", "falling in hate") to 8,
+    Pair("five finger death punch", "my own hell") to 9,
+    Pair("five finger death punch", "walk away") to 10,
+    Pair("five finger death punch", "canto 34") to 11,
+    Pair("five finger death punch", "bad company") to 12,
+    Pair("five finger death punch", "war is the answer") to 13,
+    Pair("five finger death punch", "succubus") to 14,
+    Pair("five finger death punch", "undone") to 15,
 
     // Morgan Wallen - One Thing At A Time
     Pair("morgan wallen", "born with a beer in my hand") to 1,
