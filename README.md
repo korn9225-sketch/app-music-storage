@@ -107,6 +107,10 @@ Download and run one of these scripts on any fresh computer to automatically clo
 ### 👊 **Hatebreed** — *Fatal Paradox* & *Live Dominance*
 * **Tracks**: *"Poison Planet (COC cover)"*, *"Live Dominance Full Concert"* (MP4 Video)
 
+### 🤘 **Five Finger Death Punch** — *War Is The Answer (Limited Edition)*
+* **Tracks**: 15 songs, including the bonus tracks *"Succubus"* and *"Undone"*
+* **Note**: This repository contains the track listing only; the audio files remain on the local computer and are not hosted here.
+
 ---
 
 ### 🎸 **NOFX** — *The Decline*

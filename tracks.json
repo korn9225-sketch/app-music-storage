@@ -225,6 +225,31 @@
       ]
     },
     {
+      "artist": "Five Finger Death Punch",
+      "albums": [
+        {
+          "name": "War Is The Answer (Limited Edition)",
+          "tracks": [
+            "Dying Breed",
+            "Hard To See",
+            "Bulletproof",
+            "No One Gets Left Behind",
+            "Crossing Over",
+            "Burn It Down",
+            "Far From Home",
+            "Falling In Hate",
+            "My Own Hell",
+            "Walk Away",
+            "Canto 34",
+            "Bad Company",
+            "War Is The Answer",
+            "Succubus (Bonus track)",
+            "Undone (Bonus track)"
+          ]
+        }
+      ]
+    },
+    {
       "artist": "NOFX",
       "album": "The Decline",
       "genre": "Punk Rock",
