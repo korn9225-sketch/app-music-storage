@@ -201,6 +201,7 @@ fun Song.getVerifiedArtworkUrl(): String {
         "danny diablo" -> "https://github.com/user-attachments/assets/64721858-092c-4543-9f2b-03af46876d20"
         "korn" -> "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/Korn_follow_the_leader.jpg"
         "morgan wallen" -> "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/Cover.jpg"
+        "saving october" -> "https://raw.githubusercontent.com/korn9225-sketch/app-music-storage/main/saving_october_decades/cover.png"
         "biohazard" -> {
             if (album.equals("Kill Or Be Killed", ignoreCase = true)) {
                 "https://github.com/korn9225-sketch/app-music-storage/releases/download/v1.0/Folder.jpg"

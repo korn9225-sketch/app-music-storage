@@ -116,6 +116,7 @@ Download and run one of these scripts on any fresh computer to automatically clo
 ### 🎸 **Saving October** — *Decades*
 * **Tracks**: 11 songs, including *"D.E."*, *"Roger Rabbit What's Your Habit"*, *"Insomnia"*, *"Slurpee's"*, *"Trainwreck"*, *"C.A.D."*, *"Infamous"*, *"Striking And Artery"*, *"WRU Wearing That Stupid Mansuit"*, *"Kourtney Luv"*, and *"E.S."*
 * **Audio**: Hosted in [`saving_october_decades/`](./saving_october_decades/)
+* **Artwork**: [`cover.png`](./saving_october_decades/cover.png)
 
 ---
 
