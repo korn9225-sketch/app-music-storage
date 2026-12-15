@@ -2147,12 +2147,17 @@ suspend fun fetchRepoSongsFromGitHub(): Pair<List<Song>, String?> {
                     .trim()
 
                 val cleanTitle = if (stripped.isNotBlank()) {
-                    stripped.replace(".", " ").replace("_", " ").replace("-", " ").replace(Regex("\\s+"), " ").trim()
+                    if (stripped.matches(Regex("(?:[A-Za-z]\\.){2,}"))) {
+                        stripped
+                    } else {
+                        stripped.replace(".", " ").replace("_", " ").replace("-", " ").replace(Regex("\\s+"), " ").trim()
+                    }
                 } else {
                     rawBase.replace(".", " ").replace("_", " ").replace("-", " ").trim()
                 }
 
                 val parsedArtist = when {
+                    lowerPath.contains("saving_october") -> "Saving October"
                     lowerPath.contains("danny") -> "Danny Diablo"
                     lowerPath.contains("korn") -> "Korn"
                     lowerPath.contains("wallen") -> "Morgan Wallen"
@@ -2166,6 +2171,7 @@ suspend fun fetchRepoSongsFromGitHub(): Pair<List<Song>, String?> {
                 }
 
                 val parsedAlbum = when {
+                    lowerPath.contains("saving_october") -> "Decades"
                     lowerPath.contains("danny") -> "Dollerz Make Sense"
                     lowerPath.contains("korn") -> "Follow the Leader"
                     lowerPath.contains("wallen") -> "One Thing At A Time"
